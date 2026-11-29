@@ -11,38 +11,46 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 "Segoe UI","Malgun Gothic",sans-serif}
 main{max-width:780px;padding:14px;margin:auto}header,footer,.card-head,.navigation{display:flex;align-items:center;gap:8px}header,footer,.card-head{justify-content:space-between}
 header{margin-bottom:12px}h1{font-size:1.125rem;letter-spacing:-.5px;margin:0}header small{font-size:.75rem;letter-spacing:1px;color:var(--muted)}
-.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.totals{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 h2{font-size:.875rem;font-weight:600;color:var(--muted);margin:0}.reset,button{font:inherit;font-size:.875rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;min-height:30px;padding:3px 8px}
 button:hover{background:#343a41;color:var(--text)}button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.amount{font-variant-numeric:tabular-nums;white-space:nowrap;margin:14px 0 9px;letter-spacing:-1px;line-height:1.2}.amount strong{font-size:clamp(1.75rem,6vw,2.6rem);font-weight:500}.amount .unit{font-size:.875rem;color:var(--muted);letter-spacing:0;margin:0 7px 0 4px}.week .amount strong{color:var(--accent)}
+.amount{font-variant-numeric:tabular-nums;white-space:nowrap;margin:10px 0 16px;letter-spacing:-1px;line-height:1.2}.amount strong{font-size:2rem;font-weight:500}.amount .unit{font-size:.875rem;color:var(--muted);letter-spacing:0;margin:0 7px 0 4px}
 .navigation{justify-content:space-between}.range{font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.navigation button{font-size:.75rem;min-height:28px;padding:2px 6px}
 footer{font-size:.75rem;color:var(--muted);padding:11px 1px 0;flex-wrap:wrap}a{color:var(--muted);text-underline-offset:3px}a:hover{color:var(--accent)}#sync[data-state="live"]{color:var(--accent)}
 .message{font-size:.875rem;background:#302d23;border:1px solid #75613a;color:#ffdfa0;border-radius:8px;padding:10px 12px;margin:0 0 10px}.empty{font-size:.8125rem;color:var(--muted);margin:10px 1px 0}
 details{margin-top:9px;font-size:.8125rem;color:var(--muted)}summary{cursor:pointer;width:fit-content}details p{margin:8px 0;line-height:1.7}code{font:inherit;color:var(--accent)}[hidden]{display:none!important}
 @media(max-width:470px){main{padding:10px}.card{padding:12px}.totals{gap:8px}.amount .unit{margin-right:4px}.range{font-size:.75rem}.navigation{flex-wrap:wrap;gap:6px}.range{order:-1;width:100%}header small{font-size:.6875rem}}
 @media(max-width:310px){.totals{grid-template-columns:1fr}.navigation{flex-wrap:nowrap}.range{order:0;width:auto}}
-body.single .totals{grid-template-columns:1fr}body.single main{max-width:430px}body.single .navigation{flex-wrap:nowrap}body.single .range{order:0;width:auto}
+.tabs{display:flex;gap:3px;background:#22252a;border:1px solid var(--line);padding:3px;border-radius:8px}.tabs button{border:0;min-height:30px;padding:3px 12px}.tabs button[aria-pressed="true"]{background:#3a424b;color:var(--text)}header small{display:none}
+.graph{width:100%;min-height:188px;margin-top:12px}.graph svg{display:block;width:100%;height:188px;overflow:visible}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph .gridline{stroke:var(--line);stroke-width:1}.graph .bar{fill:var(--accent)}.graph .today-bar{fill:#8d9eab}.graph .today-label{fill:var(--text);font-weight:600}.graph .hit:hover+.bar{fill:#a2ead9}.graph .hit{fill:transparent}.graph .future-label{opacity:.45}
+.insights{border-top:1px solid var(--line);margin-top:10px;padding-top:13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.insight-label{display:block;font-size:.875rem;color:var(--muted);margin-bottom:3px}.insight-value{font-size:1rem;font-weight:500;overflow-wrap:anywhere}.insight-value small{font-size:.875rem;font-weight:400;color:var(--muted)}.insight-note,.compare-note{color:var(--muted);font-size:.75rem;margin:9px 0 0}.insight-note{font-size:.875rem;margin:0}.compare-note{grid-column:1/-1;margin-top:0}
+body.single main{max-width:780px}body.single .navigation{flex-wrap:nowrap}body.single .range{order:0;width:auto}
+@media(max-width:470px){.navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.navigation .range{order:0;width:auto;text-align:center}.insights{gap:10px}.card{padding:14px}.insight-value small{display:block;margin-top:2px}.amount strong{font-size:1.75rem}}
 </style>
 </head>
 <body>
 <main aria-label="집중시간 요약 위젯">
-  <header><h1>집중시간</h1><small>FOCUS STUDIO</small></header>
+  <header><h1>집중시간</h1><div id="viewTabs" class="tabs" aria-label="그래프 기간"><button id="weekTab" aria-pressed="true">주간</button><button id="monthTab" aria-pressed="false">월간</button></div></header>
   <p id="warning" class="message" role="status" hidden></p>
   <div class="totals">
     <section class="card week" id="weekCard" aria-labelledby="weekTitle">
       <div class="card-head"><h2 id="weekTitle">이번 주</h2><button id="weekReset" class="reset" hidden>이번 주</button></div>
       <div id="weekAmount" class="amount" aria-label="주간 집중시간"><strong id="weekHours">0</strong><span class="unit">시간</span><strong id="weekMinutes">00</strong><span class="unit">분</span></div>
       <div class="navigation"><button id="weekPrev" aria-label="이전 주">이전</button><span id="weekRange" class="range"></span><button id="weekNext" aria-label="다음 주" disabled>다음</button></div>
+      <div id="weekGraph" class="graph"></div>
+      <div id="weekInsights" class="insights"><p class="insight-note">요일 비교를 준비하고 있어요.</p></div>
     </section>
     <section class="card month" id="monthCard" aria-labelledby="monthTitle">
       <div class="card-head"><h2 id="monthTitle">이번 달</h2><button id="monthReset" class="reset" hidden>이번 달</button></div>
       <div id="monthAmount" class="amount" aria-label="월간 집중시간"><strong id="monthHours">0</strong><span class="unit">시간</span><strong id="monthMinutes">00</strong><span class="unit">분</span></div>
       <div class="navigation"><button id="monthPrev" aria-label="이전 달">이전</button><span id="monthRange" class="range"></span><button id="monthNext" aria-label="다음 달" disabled>다음</button></div>
+      <div id="monthGraph" class="graph"></div>
+      <div id="monthInsights" class="insights"><p class="insight-note">요일 비교를 준비하고 있어요.</p></div>
     </section>
   </div>
   <p id="empty" class="empty" hidden>아직 집중 기록이 없어요. 타이머에서 시작하면 자동으로 표시됩니다.</p>
   <footer><span id="sync" role="status">기록 확인 중</span><a href="./" target="_blank" rel="noopener">타이머 열기</a></footer>
-  <details><summary>연결 안내</summary><p>포커스 스튜디오와 같은 기기·브라우저에서 사용하세요. 노션에 넣을 때는 타이머와 요약 위젯을 같은 노션 앱이나 같은 브라우저 안에서 열어야 기록을 함께 읽을 수 있습니다.</p><p>주간은 월요일~일요일, 월간은 1일~말일입니다. 날짜는 기존 타이머와 같은 기기 현지 시간 기준입니다. 휴식과 일시정지는 제외하며, 1분 미만은 버리고 시간·분으로 표시합니다.</p><p>집중 기록은 이 기기에만 남고 서버나 GitHub로 전송하지 않습니다. 다른 기기·브라우저와 자동 동기화하지 않습니다. 이 위젯은 기록을 읽기만 합니다.</p></details>
+  <details><summary>집계·연결 안내</summary><p>포커스 스튜디오와 같은 기기·브라우저에서 사용하세요. 노션에 넣을 때는 타이머와 요약 위젯을 같은 노션 앱이나 같은 브라우저 안에서 열어야 기록을 함께 읽을 수 있습니다.</p><p>주간은 월요일~일요일, 월간은 1일~말일입니다. 날짜는 기존 타이머와 같은 기기 현지 시간 기준입니다. 그래프의 세로축은 시간, 가로축은 요일 또는 날짜입니다. 각 막대에 마우스를 올리면 정확한 시간을 볼 수 있습니다. 회색 막대는 아직 진행 중인 오늘이며 요일 비교에서는 제외합니다.</p><p>요일 비교는 선택한 주 또는 월 안에서, 전체 기록의 첫 날짜 이후부터 어제까지 완료된 날짜만 사용합니다. 그중 기록 없는 날은 0분으로 계산합니다. 월간은 각 요일의 합계를 그 요일의 날짜 수로 나눈 하루 평균입니다. 같은 값은 공동으로 표시하며, 비교할 요일이 둘 미만이거나 모두 같으면 순위를 정하지 않습니다.</p><p>휴식과 일시정지는 제외합니다. 집중 기록은 이 기기에만 남고 서버나 GitHub로 전송하지 않습니다. 다른 기기·브라우저와 자동 동기화하지 않습니다. 이 위젯은 기록을 읽기만 합니다.</p></details>
 </main>
 <script>
 'use strict';
@@ -52,6 +60,9 @@ const $ = id => document.getElementById(id);
 const MINUTE = 60000;
 let weekOffset = 0, monthOffset = 0, cachedRaw, cachedState;
 let refreshTimer = null;
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+let activeView = 'week';
+const chartSignatures = {};
 
 function period(kind, offset = 0, now = Date.now()) {
   const d = new Date(now);
@@ -125,6 +136,113 @@ function displayAmount(kind, ms) {
     Math.floor(minutes / 60) + '시간 ' + minutes % 60 + '분');
 }
 
+function dailyValues(ranges, bounds, now) {
+  const days = [];
+  for (let start = bounds.start; start < bounds.end;) {
+    const d = new Date(start);
+    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+    days.push({ start, end, weekday: (d.getDay() + 6) % 7,
+      day: d.getDate(), ms: sumPeriod(ranges, { start, end }, now) });
+    start = end;
+  }
+  return days;
+}
+
+function readableTime(ms) {
+  if (ms <= 0) return '0분';
+  const minutes = Math.floor(ms / MINUTE);
+  if (!minutes) return '1분 미만';
+  return (minutes >= 60 ? Math.floor(minutes / 60) + '시간 ' : '') + minutes % 60 + '분';
+}
+
+function weekdayComparison(days, ranges, now) {
+  const first = ranges.find(r => r.start <= now && r.end > r.start);
+  if (!first) return { status: 'empty' };
+  const fd = new Date(first.start), nd = new Date(now);
+  const firstDay = new Date(fd.getFullYear(), fd.getMonth(), fd.getDate()).getTime();
+  const today = new Date(nd.getFullYear(), nd.getMonth(), nd.getDate()).getTime();
+  const buckets = WEEKDAYS.map((name, i) => ({ name, i, total: 0, count: 0, average: 0 }));
+  for (const day of days) {
+    if (day.start < firstDay || day.end > today) continue;
+    const bucket = buckets[day.weekday];
+    bucket.total += day.ms; bucket.count++;
+  }
+  const eligible = buckets.filter(b => b.count > 0);
+  if (eligible.length < 2) return { status: 'pending' };
+  for (const b of eligible) b.average = b.total / b.count;
+  const high = Math.max(...eligible.map(b => b.average));
+  const low = Math.min(...eligible.map(b => b.average));
+  if (high === 0) return { status: 'empty' };
+  if (Math.abs(high - low) < 1) return { status: 'equal', average: high };
+  return { status: 'ready', high, low,
+    strongest: eligible.filter(b => Math.abs(b.average - high) < 1).map(b => b.name),
+    weakest: eligible.filter(b => Math.abs(b.average - low) < 1).map(b => b.name) };
+}
+
+function graphMarkup(kind, days, width, now) {
+  const height = 188, left = 36, right = 8, top = 18, bottom = 32;
+  const plotWidth = width - left - right, plotHeight = height - top - bottom;
+  const maxHours = Math.max(1, Math.ceil(Math.max(0, ...days.map(d => d.ms)) / 3600000));
+  const column = plotWidth / days.length, barWidth = Math.min(38, column * .62);
+  const nd = new Date(now), today = new Date(nd.getFullYear(), nd.getMonth(), nd.getDate()).getTime();
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height +
+    '" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-labelledby="' + kind + 'GraphTitle ' + kind + 'GraphDesc">';
+  svg += '<title id="' + kind + 'GraphTitle">' + (kind === 'week' ? '주간' : '월간') + ' 일별 집중시간</title>';
+  svg += '<desc id="' + kind + 'GraphDesc">세로축 시간. ' + days.map(d =>
+    d.day + '일 ' + WEEKDAYS[d.weekday] + '요일 ' + (d.start > today ? '미래 날짜' : readableTime(d.ms))).join(', ') + '</desc>';
+  for (const hours of [0, maxHours / 2, maxHours]) {
+    const y = top + plotHeight * (1 - hours / maxHours);
+    svg += '<line class="gridline" x1="' + left + '" x2="' + (width - right) + '" y1="' + y + '" y2="' + y + '"/>';
+    svg += '<text x="' + (left - 7) + '" y="' + (y + 4) + '" text-anchor="end">' + hours + '</text>';
+  }
+  svg += '<text x="0" y="11">시간</text>';
+  days.forEach((d, i) => {
+    const x = left + column * (i + .5), h = d.ms / 3600000 / maxHours * plotHeight;
+    const isToday = d.start === today, future = d.start > today;
+    const label = kind === 'week' ? WEEKDAYS[d.weekday] : String(d.day);
+    const showLabel = kind === 'week' || d.day === 1 || d.day % 5 === 0 ||
+      (i === days.length - 1 && d.day % 5 >= 2);
+    svg += '<g><rect class="hit" x="' + (left + column * i) + '" y="' + top +
+      '" width="' + column + '" height="' + plotHeight + '"><title>' + d.day + '일 ' +
+      WEEKDAYS[d.weekday] + '요일 · ' + (future ? '미래 날짜' : readableTime(d.ms)) + '</title></rect>';
+    if (h > 0) svg += '<rect pointer-events="none" class="bar' + (isToday ? ' today-bar' : '') +
+      '" x="' + (x - barWidth / 2) + '" y="' + (top + plotHeight - h) + '" width="' +
+      barWidth + '" height="' + h + '" rx="2"/>';
+    if (showLabel) svg += '<text class="' + (isToday ? 'today-label' : future ? 'future-label' : '') +
+      '" x="' + x + '" y="' + (height - 10) + '" text-anchor="middle">' + label + '</text>';
+    svg += '</g>';
+  });
+  return svg + '</svg>';
+}
+
+function renderGraph(kind, days, now) {
+  if ($(kind + 'Card').hidden) return;
+  const container = $(kind + 'Graph');
+  const width = Math.max(220, Math.floor(container.clientWidth || 600));
+  const signature = JSON.stringify([width, days.map(d => [d.start, Math.floor(d.ms / 1000)]), new Date(now).getDate()]);
+  if (chartSignatures[kind] !== signature) {
+    container.innerHTML = graphMarkup(kind, days, width, now);
+    chartSignatures[kind] = signature;
+  }
+}
+
+function renderInsights(kind, days, ranges, now) {
+  const result = weekdayComparison(days, ranges, now);
+  let html;
+  if (result.status !== 'ready') {
+    const message = result.status === 'pending' ? '지난 날짜가 더 쌓이면 요일을 비교할 수 있어요.' :
+      result.status === 'equal' ? '지난 날짜의 요일별 평균이 같아요.' : '아직 비교할 집중 기록이 없어요.';
+    html = '<p class="insight-note">' + message + '</p>';
+  } else {
+    html = '<div><span class="insight-label">집중이 많은 요일</span><div class="insight-value">' +
+      result.strongest.join('·') + ' <small>평균 ' + readableTime(result.high) + '</small></div></div>' +
+      '<div><span class="insight-label">집중이 적은 요일</span><div class="insight-value">' +
+      result.weakest.join('·') + ' <small>평균 ' + readableTime(result.low) + '</small></div></div>' +
+      '<p class="compare-note">요일별 하루 평균 · 오늘 제외 · 동률은 함께 표시</p>';
+  }
+  if ($(kind + 'Insights').innerHTML !== html) $(kind + 'Insights').innerHTML = html;
+}
+
 function renderPeriod(kind, offset, ranges, now) {
   const bounds = period(kind, offset, now), start = new Date(bounds.start);
   const end = new Date(bounds.end - 1);
@@ -138,6 +256,9 @@ function renderPeriod(kind, offset, ranges, now) {
       (end.getFullYear() !== start.getFullYear() ? end.getFullYear() + '.' : '') + fmt(end)
     : start.getFullYear() + '년 ' + (start.getMonth() + 1) + '월';
   displayAmount(kind, sumPeriod(ranges, bounds, now));
+  const days = dailyValues(ranges, bounds, now);
+  renderGraph(kind, days, now);
+  renderInsights(kind, days, ranges, now);
 }
 
 function refresh() {
@@ -158,6 +279,9 @@ function refresh() {
     for (const kind of ['week', 'month']) {
       $(kind + 'Hours').textContent = '—'; $(kind + 'Minutes').textContent = '—';
       $(kind + 'Amount').setAttribute('aria-label', '집중시간을 읽을 수 없음');
+      $(kind + 'Graph').innerHTML = '';
+      $(kind + 'Insights').innerHTML = '';
+      delete chartSignatures[kind];
     }
     $('empty').hidden = true;
     $('sync').dataset.state = 'error';
@@ -183,8 +307,18 @@ for (const kind of ['week', 'month']) {
 const selectedView = new URLSearchParams(location.search).get('view');
 if (selectedView === 'week' || selectedView === 'month') {
   document.body.classList.add('single');
-  $(selectedView === 'week' ? 'monthCard' : 'weekCard').hidden = true;
+  activeView = selectedView;
+  $('viewTabs').hidden = true;
 }
+function selectView(kind) {
+  activeView = kind;
+  for (const name of ['week', 'month']) {
+    $(name + 'Card').hidden = name !== activeView;
+    $(name + 'Tab').setAttribute('aria-pressed', name === activeView ? 'true' : 'false');
+  }
+  refresh();
+}
+for (const kind of ['week', 'month']) $(kind + 'Tab').onclick = () => selectView(kind);
 function schedule() {
   if (refreshTimer !== null) clearInterval(refreshTimer);
   refreshTimer = null;
@@ -196,6 +330,12 @@ window.addEventListener('pageshow', schedule);
 window.addEventListener('focus', refresh);
 window.addEventListener('pagehide', () => { clearInterval(refreshTimer); refreshTimer = null; });
 document.addEventListener('visibilitychange', schedule);
+window.addEventListener('resize', refresh);
+if (typeof ResizeObserver !== 'undefined') {
+  const observer = new ResizeObserver(() => refresh());
+  for (const kind of ['week', 'month']) observer.observe($(kind + 'Graph'));
+}
+selectView(activeView);
 schedule();
 </script>
 </body>
