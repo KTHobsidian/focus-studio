@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Focus Studio · 집중시간</title>
+<style>
+:root{color-scheme:dark;--bg:#17191c;--panel:#22252a;--line:#383d44;--muted:#acb3bd;--text:#f5f7fa;--accent:#72ddc3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 "Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:780px;padding:14px;margin:auto}header,footer,.card-head,.navigation{display:flex;align-items:center;gap:8px}header,footer,.card-head{justify-content:space-between}
+header{margin-bottom:12px}h1{font-size:1.125rem;letter-spacing:-.5px;margin:0}header small{font-size:.75rem;letter-spacing:1px;color:var(--muted)}
+.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:.875rem;font-weight:600;color:var(--muted);margin:0}.reset,button{font:inherit;font-size:.875rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;min-height:30px;padding:3px 8px}
+button:hover{background:#343a41;color:var(--text)}button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.amount{font-variant-numeric:tabular-nums;white-space:nowrap;margin:14px 0 9px;letter-spacing:-1px;line-height:1.2}.amount strong{font-size:clamp(1.75rem,6vw,2.6rem);font-weight:500}.amount .unit{font-size:.875rem;color:var(--muted);letter-spacing:0;margin:0 7px 0 4px}.week .amount strong{color:var(--accent)}
+.navigation{justify-content:space-between}.range{font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.navigation button{font-size:.75rem;min-height:28px;padding:2px 6px}
+footer{font-size:.75rem;color:var(--muted);padding:11px 1px 0;flex-wrap:wrap}a{color:var(--muted);text-underline-offset:3px}a:hover{color:var(--accent)}#sync[data-state="live"]{color:var(--accent)}
+.message{font-size:.875rem;background:#302d23;border:1px solid #75613a;color:#ffdfa0;border-radius:8px;padding:10px 12px;margin:0 0 10px}.empty{font-size:.8125rem;color:var(--muted);margin:10px 1px 0}
+details{margin-top:9px;font-size:.8125rem;color:var(--muted)}summary{cursor:pointer;width:fit-content}details p{margin:8px 0;line-height:1.7}code{font:inherit;color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:470px){main{padding:10px}.card{padding:12px}.totals{gap:8px}.amount .unit{margin-right:4px}.range{font-size:.75rem}.navigation{flex-wrap:wrap;gap:6px}.range{order:-1;width:100%}header small{font-size:.6875rem}}
+@media(max-width:310px){.totals{grid-template-columns:1fr}.navigation{flex-wrap:nowrap}.range{order:0;width:auto}}
+body.single .totals{grid-template-columns:1fr}body.single main{max-width:430px}body.single .navigation{flex-wrap:nowrap}body.single .range{order:0;width:auto}
+</style>
+</head>
+<body>
+<main aria-label="집중시간 요약 위젯">
+  <header><h1>집중시간</h1><small>FOCUS STUDIO</small></header>
+  <p id="warning" class="message" role="status" hidden></p>
+  <div class="totals">
+    <section class="card week" id="weekCard" aria-labelledby="weekTitle">
+      <div class="card-head"><h2 id="weekTitle">이번 주</h2><button id="weekReset" class="reset" hidden>이번 주</button></div>
+      <div id="weekAmount" class="amount" aria-label="주간 집중시간"><strong id="weekHours">0</strong><span class="unit">시간</span><strong id="weekMinutes">00</strong><span class="unit">분</span></div>
+      <div class="navigation"><button id="weekPrev" aria-label="이전 주">이전</button><span id="weekRange" class="range"></span><button id="weekNext" aria-label="다음 주" disabled>다음</button></div>
+    </section>
+    <section class="card month" id="monthCard" aria-labelledby="monthTitle">
+      <div class="card-head"><h2 id="monthTitle">이번 달</h2><button id="monthReset" class="reset" hidden>이번 달</button></div>
+      <div id="monthAmount" class="amount" aria-label="월간 집중시간"><strong id="monthHours">0</strong><span class="unit">시간</span><strong id="monthMinutes">00</strong><span class="unit">분</span></div>
+      <div class="navigation"><button id="monthPrev" aria-label="이전 달">이전</button><span id="monthRange" class="range"></span><button id="monthNext" aria-label="다음 달" disabled>다음</button></div>
+    </section>
+  </div>
+  <p id="empty" class="empty" hidden>아직 집중 기록이 없어요. 타이머에서 시작하면 자동으로 표시됩니다.</p>
+  <footer><span id="sync" role="status">기록 확인 중</span><a href="./" target="_blank" rel="noopener">타이머 열기</a></footer>
+  <details><summary>연결 안내</summary><p>포커스 스튜디오와 같은 기기·브라우저에서 사용하세요. 노션에 넣을 때는 타이머와 요약 위젯을 같은 노션 앱이나 같은 브라우저 안에서 열어야 기록을 함께 읽을 수 있습니다.</p><p>주간은 월요일~일요일, 월간은 1일~말일입니다. 날짜는 기존 타이머와 같은 기기 현지 시간 기준입니다. 휴식과 일시정지는 제외하며, 1분 미만은 버리고 시간·분으로 표시합니다.</p><p>집중 기록은 이 기기에만 남고 서버나 GitHub로 전송하지 않습니다. 다른 기기·브라우저와 자동 동기화하지 않습니다. 이 위젯은 기록을 읽기만 합니다.</p></details>
+</main>
+<script>
+'use strict';
+// Share the existing timer's storage without writing to it or taking timer ownership.
+const KEY = 'focus-studio.v1';
+const $ = id => document.getElementById(id);
+const MINUTE = 60000;
+let weekOffset = 0, monthOffset = 0, cachedRaw, cachedState;
+let refreshTimer = null;
+
+function period(kind, offset = 0, now = Date.now()) {
+  const d = new Date(now);
+  const start = kind === 'week'
+    ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7 + offset * 7)
+    : new Date(d.getFullYear(), d.getMonth() + offset, 1);
+  const end = kind === 'week'
+    ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7)
+    : new Date(start.getFullYear(), start.getMonth() + 1, 1);
+  return { start: start.getTime(), end: end.getTime() };
+}
+
+function readState() {
+  const raw = localStorage.getItem(KEY);
+  if (raw === cachedRaw && cachedState) return cachedState;
+  const s = raw === null ? { version: 1, records: [], active: null } : JSON.parse(raw);
+  if (!s || s.version !== 1 || !Array.isArray(s.records) || s.records.length > 100000)
+    throw Error('format');
+  const ids = new Map();
+  for (const r of s.records) {
+    if (!r || typeof r.id !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(r.id) ||
+        !Number.isSafeInteger(r.start) || !Number.isSafeInteger(r.end) ||
+        r.start < 946684800000 || r.end <= r.start || r.end - r.start > 21600000 || r.end > 4102444800000)
+      throw Error('record');
+    const previous = ids.get(r.id);
+    if (previous && (previous.start !== r.start || previous.end !== r.end)) throw Error('duplicate');
+    ids.set(r.id, { id: r.id, start: r.start, end: r.end });
+  }
+  const a = s.active;
+  if (a && (!['focus', 'break'].includes(a.mode) || !['running', 'paused'].includes(a.status) ||
+      typeof a.id !== 'string' || !Number.isInteger(a.part) || a.part < 0 ||
+      !Number.isSafeInteger(a.start) || !Number.isSafeInteger(a.deadline) ||
+      !Number.isSafeInteger(a.lastSeen) || a.deadline < a.start || a.deadline - a.start > 21600000))
+    throw Error('active');
+  cachedRaw = raw;
+  cachedState = { records: [...ids.values()], active: a || null, found: raw !== null };
+  return cachedState;
+}
+
+function intervals(s, now) {
+  const result = s.records.map(r => ({ start: r.start, end: r.end }));
+  const a = s.active;
+  if (a && a.mode === 'focus' && a.status === 'running') {
+    // Match recovery in the timer: an unresponsive owner is counted only to its last heartbeat.
+    const alive = now - a.lastSeen <= 20000;
+    const end = Math.min(now, a.deadline, alive ? now : a.lastSeen);
+    if (end > a.start && !s.records.some(r => r.id === a.id + '-' + a.part))
+      result.push({ start: a.start, end });
+  }
+  // Merge overlaps defensively so a duplicated backup can never inflate totals.
+  result.sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const r of result) {
+    const last = merged[merged.length - 1];
+    if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);
+    else merged.push({ ...r });
+  }
+  return merged;
+}
+
+function sumPeriod(ranges, bounds, now) {
+  return ranges.reduce((sum, r) => sum + Math.max(0,
+    Math.min(r.end, bounds.end, now) - Math.max(r.start, bounds.start)), 0);
+}
+
+function displayAmount(kind, ms) {
+  const minutes = Math.floor(ms / MINUTE);
+  $(kind + 'Hours').textContent = Math.floor(minutes / 60).toLocaleString('ko-KR');
+  $(kind + 'Minutes').textContent = String(minutes % 60).padStart(2, '0');
+  $(kind + 'Amount').setAttribute('aria-label', (kind === 'week' ? '주간 ' : '월간 ') +
+    Math.floor(minutes / 60) + '시간 ' + minutes % 60 + '분');
+}
+
+function renderPeriod(kind, offset, ranges, now) {
+  const bounds = period(kind, offset, now), start = new Date(bounds.start);
+  const end = new Date(bounds.end - 1);
+  const fmt = d => (d.getMonth() + 1) + '.' + d.getDate();
+  $(kind + 'Title').textContent = offset === 0 ? (kind === 'week' ? '이번 주' : '이번 달') :
+    (kind === 'week' ? '주간 집중시간' : '월간 집중시간');
+  $(kind + 'Reset').hidden = offset === 0;
+  $(kind + 'Next').disabled = offset >= 0;
+  $(kind + 'Range').textContent = kind === 'week'
+    ? start.getFullYear() + ' · ' + fmt(start) + ' – ' +
+      (end.getFullYear() !== start.getFullYear() ? end.getFullYear() + '.' : '') + fmt(end)
+    : start.getFullYear() + '년 ' + (start.getMonth() + 1) + '월';
+  displayAmount(kind, sumPeriod(ranges, bounds, now));
+}
+
+function refresh() {
+  try {
+    const s = readState(), now = Date.now(), a = s.active;
+    const ranges = intervals(s, now);
+    renderPeriod('week', weekOffset, ranges, now);
+    renderPeriod('month', monthOffset, ranges, now);
+    $('warning').hidden = true;
+    $('empty').hidden = ranges.length > 0;
+    const live = a && a.mode === 'focus' && a.status === 'running' &&
+      now - a.lastSeen <= 20000 && now < a.deadline;
+    $('sync').dataset.state = live ? 'live' : 'saved';
+    $('sync').textContent = live ? '집중 중 · 실시간 반영' :
+      !s.found ? '연결 대기 · 같은 환경의 타이머를 열어주세요' :
+      a && a.status === 'running' && now - a.lastSeen > 20000 ? '마지막 저장 시점까지 반영' : '기록 자동 연결';
+  } catch (e) {
+    for (const kind of ['week', 'month']) {
+      $(kind + 'Hours').textContent = '—'; $(kind + 'Minutes').textContent = '—';
+      $(kind + 'Amount').setAttribute('aria-label', '집중시간을 읽을 수 없음');
+    }
+    $('empty').hidden = true;
+    $('sync').dataset.state = 'error';
+    $('sync').textContent = '기록을 불러오지 못했어요';
+    $('warning').hidden = false;
+    $('warning').textContent = e.name === 'SecurityError'
+      ? '브라우저가 기록 접근을 제한하고 있어요. 타이머와 이 위젯을 같은 브라우저나 같은 노션 앱에서 열어주세요.'
+      : '저장된 기록을 읽을 수 없어요. 타이머에서 기록과 백업을 확인해주세요. 기존 기록은 변경하지 않았습니다.';
+  }
+}
+
+for (const kind of ['week', 'month']) {
+  for (const action of ['Prev', 'Next', 'Reset']) {
+    $(kind + action).onclick = () => {
+      const offset = kind === 'week' ? weekOffset : monthOffset;
+      const next = action === 'Reset' ? 0 : Math.min(0, offset + (action === 'Prev' ? -1 : 1));
+      if (kind === 'week') weekOffset = next; else monthOffset = next;
+      refresh();
+    };
+  }
+}
+
+const selectedView = new URLSearchParams(location.search).get('view');
+if (selectedView === 'week' || selectedView === 'month') {
+  document.body.classList.add('single');
+  $(selectedView === 'week' ? 'monthCard' : 'weekCard').hidden = true;
+}
+function schedule() {
+  if (refreshTimer !== null) clearInterval(refreshTimer);
+  refreshTimer = null;
+  refresh();
+  if (!document.hidden) refreshTimer = setInterval(refresh, 5000);
+}
+window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) refresh(); });
+window.addEventListener('pageshow', schedule);
+window.addEventListener('focus', refresh);
+window.addEventListener('pagehide', () => { clearInterval(refreshTimer); refreshTimer = null; });
+document.addEventListener('visibilitychange', schedule);
+schedule();
+</script>
+</body>
+</html>
